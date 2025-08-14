@@ -1,0 +1,20 @@
+{
+  "dev": {
+    "awscloudformation": {
+      "AuthRoleName": "amplify-awsjobportal-dev-9f061-authRole",
+      "UnauthRoleArn": "arn:aws:iam::711387123965:role/amplify-awsjobportal-dev-9f061-unauthRole",
+      "AuthRoleArn": "arn:aws:iam::711387123965:role/amplify-awsjobportal-dev-9f061-authRole",
+      "Region": "us-east-1",
+      "DeploymentBucketName": "amplify-awsjobportal-dev-9f061-deployment",
+      "UnauthRoleName": "amplify-awsjobportal-dev-9f061-unauthRole",
+      "StackName": "amplify-awsjobportal-dev-9f061",
+      "StackId": "arn:aws:cloudformation:us-east-1:711387123965:stack/amplify-awsjobportal-dev-9f061/052bd7e0-78f7-11f0-acfa-0afff015b437",
+      "AmplifyAppId": "dtw1g7c60vob6"
+    },
+    "categories": {
+      "auth": {
+        "awsjobportal55f2c127": {}
+      }
+    }
+  }
+}
