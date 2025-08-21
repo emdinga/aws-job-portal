@@ -1,26 +1,47 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { signIn } from "aws-amplify/auth";
+import { signIn, confirmSignIn } from "aws-amplify/auth";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
+  const [code, setCode] = useState("");
+  const [userForChallenge, setUserForChallenge] = useState<any>(null);
   const navigate = useNavigate();
 
   const handleLogin = async () => {
     try {
-      const { isSignedIn, nextStep } = await signIn({ username: email, password });
+      const user = await signIn({ username: email, password });
 
-      if (isSignedIn) {
-        navigate("/home");
+      if (user?.nextStep) {
+        setMessage(`Additional step required`);
+        setUserForChallenge(user);
       } else {
-        // Handle next steps if MFA or confirmation is required
-        setMessage(`Additional step required: ${nextStep.signInStep}`);
+        navigate("/home");
       }
     } catch (error: any) {
       console.error("Error logging in:", error);
       setMessage(error.message || "Error logging in");
+    }
+  };
+
+  const handleVerifyCode = async () => {
+    try {
+      if (!userForChallenge) return;
+
+      // Only pass the user object; the code is set on the user before confirming
+      if (userForChallenge.nextStep) {
+        (userForChallenge.nextStep as any).code = code;
+      }
+
+      await confirmSignIn(userForChallenge);
+
+      setMessage("Sign-in successful!");
+      navigate("/home");
+    } catch (error: any) {
+      console.error("Error verifying code:", error);
+      setMessage(error.message || "Error verifying code");
     }
   };
 
@@ -40,6 +61,19 @@ export default function Login() {
         onChange={(e) => setPassword(e.target.value)}
       />
       <button onClick={handleLogin}>Login</button>
+
+      {userForChallenge && (
+        <>
+          <input
+            type="text"
+            placeholder="Enter verification code"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+          />
+          <button onClick={handleVerifyCode}>Verify Code</button>
+        </>
+      )}
+
       <p>{message}</p>
     </div>
   );
