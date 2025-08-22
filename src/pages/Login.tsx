@@ -1,24 +1,52 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { signIn, confirmSignIn } from "aws-amplify/auth";
+import { signIn, signUp, confirmSignUp } from "aws-amplify/auth";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [code, setCode] = useState("");
-  const [userForChallenge, setUserForChallenge] = useState<any>(null);
+  const [needsConfirmation, setNeedsConfirmation] = useState(false);
   const navigate = useNavigate();
 
+  // Sign up a new user
+  const handleSignUp = async () => {
+    try {
+      await signUp({ username: email, password });
+      setMessage("Check your email for a confirmation code.");
+      setNeedsConfirmation(true);
+    } catch (error: any) {
+      console.error("Error signing up:", error);
+      setMessage(error.message || "Error signing up");
+    }
+  };
+
+  // Confirm sign up
+  const handleConfirmSignUp = async () => {
+    try {
+      await confirmSignUp({ username: email, confirmationCode: code });
+      setMessage("Account confirmed! You can now log in.");
+      setNeedsConfirmation(false);
+    } catch (error: any) {
+      console.error("Error confirming sign up:", error);
+      setMessage(error.message || "Error confirming sign up");
+    }
+  };
+
+  // Login after confirmation
   const handleLogin = async () => {
     try {
       const user = await signIn({ username: email, password });
 
-      if (user?.nextStep) {
-        setMessage(`Additional step required`);
-        setUserForChallenge(user);
-      } else {
+      if (user.nextStep.signInStep === "DONE") {
+        setMessage("Sign-in successful!");
         navigate("/home");
+      } else if (user.nextStep.signInStep === "CONFIRM_SIGN_UP") {
+        setMessage("Please confirm your account before logging in.");
+        setNeedsConfirmation(true);
+      } else {
+        setMessage(`Unexpected step: ${user.nextStep.signInStep}`);
       }
     } catch (error: any) {
       console.error("Error logging in:", error);
@@ -26,28 +54,10 @@ export default function Login() {
     }
   };
 
-  const handleVerifyCode = async () => {
-    try {
-      if (!userForChallenge) return;
-
-      // Only pass the user object; the code is set on the user before confirming
-      if (userForChallenge.nextStep) {
-        (userForChallenge.nextStep as any).code = code;
-      }
-
-      await confirmSignIn(userForChallenge);
-
-      setMessage("Sign-in successful!");
-      navigate("/home");
-    } catch (error: any) {
-      console.error("Error verifying code:", error);
-      setMessage(error.message || "Error verifying code");
-    }
-  };
-
   return (
     <div>
-      <h1>Login</h1>
+      <h1>Login / Sign Up</h1>
+
       <input
         type="email"
         placeholder="Email"
@@ -60,17 +70,21 @@ export default function Login() {
         value={password}
         onChange={(e) => setPassword(e.target.value)}
       />
-      <button onClick={handleLogin}>Login</button>
 
-      {userForChallenge && (
+      {!needsConfirmation ? (
+        <>
+          <button onClick={handleSignUp}>Sign Up</button>
+          <button onClick={handleLogin}>Login</button>
+        </>
+      ) : (
         <>
           <input
             type="text"
-            placeholder="Enter verification code"
+            placeholder="Enter confirmation code"
             value={code}
             onChange={(e) => setCode(e.target.value)}
           />
-          <button onClick={handleVerifyCode}>Verify Code</button>
+          <button onClick={handleConfirmSignUp}>Confirm Code</button>
         </>
       )}
 

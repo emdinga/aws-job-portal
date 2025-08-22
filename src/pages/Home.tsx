@@ -25,10 +25,19 @@ export default function Home() {
   };
 
   return (
-    <div>
+    <div style={{ textAlign: "center", marginTop: "2rem" }}>
       {user ? (
         <>
           <h1>Welcome, {user.username}</h1>
+          <div style={{ margin: "2rem 0" }}>
+            <button
+              onClick={() => navigate("/browse")}
+              style={{ marginRight: "1rem" }}
+            >
+              Browse Jobs
+            </button>
+            <button onClick={() => navigate("/post")}>Post a Job</button>
+          </div>
           <button onClick={handleSignOut}>Sign Out</button>
         </>
       ) : (
