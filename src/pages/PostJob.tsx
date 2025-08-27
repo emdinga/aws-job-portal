@@ -5,24 +5,44 @@ export default function PostJob() {
   const [company, setCompany] = useState("");
   const [location, setLocation] = useState("");
   const [description, setDescription] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const newJob = {
-      title,
-      company,
-      location,
-      description,
-    };
+    const newJob = { title, company, location, description };
+    setLoading(true);
+    setMessage("");
 
-    console.log("New Job Posted:", newJob);
+    try {
+      const response = await fetch("https://hm9561t5c3.execute-api.eu-north-1.amazonaws.com/Dev", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(newJob),
+      });
 
-    // Reset form
-    setTitle("");
-    setCompany("");
-    setLocation("");
-    setDescription("");
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      console.log("Job posted successfully:", result);
+      setMessage("Job posted successfully!");
+
+      // Reset form
+      setTitle("");
+      setCompany("");
+      setLocation("");
+      setDescription("");
+    } catch (error) {
+      console.error("Error posting job:", error);
+      setMessage("Failed to post job. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -73,8 +93,11 @@ export default function PostJob() {
           />
         </div>
 
-        <button type="submit">Post Job</button>
+        <button type="submit" disabled={loading}>
+          {loading ? "Posting..." : "Post Job"}
+        </button>
       </form>
+      {message && <p>{message}</p>}
     </div>
   );
 }
