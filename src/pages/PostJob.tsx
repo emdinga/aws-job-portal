@@ -16,7 +16,7 @@ export default function PostJob() {
     setMessage("");
 
     try {
-      const response = await fetch("https://hm9561t5c3.execute-api.eu-north-1.amazonaws.com/Dev", {
+      const response = await fetch("https://hm9561t5c3.execute-api.eu-north-1.amazonaws.com/Dev/jobs", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

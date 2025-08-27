@@ -1,0 +1,1 @@
+{"statusCode":200,"headers":{"Content-Type":"application/json","Access-Control-Allow-Origin":"*"},"body":"{\"message\":\"Job posted successfully!\",\"jobId\":\"4a3f77c7-7726-418d-b684-401cb24d9414\",\"data\":{\"title\":\"Software Tester\",\"company\":\"Lewus corp\",\"location\":\"Durban\",\"description\":\"can this work please\"}}"}
